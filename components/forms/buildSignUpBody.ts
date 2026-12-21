@@ -15,10 +15,12 @@ export type SignUpFormEntry = { marker: string; type: string; value: string };
  *
  * Narrows the SDK's `formData`, declared as `FormDataType | FormDataType[]`,
  * to the array of string fields this builder always produces — so callers and
- * tests can map over it without re-narrowing.
+ * tests can map over it without re-narrowing. `notificationData` is optional in
+ * the SDK (≥ 1.0.191) but this builder always sends it, so it stays required.
  */
 export interface SignUpBody extends ISignUpData {
   formData: SignUpFormEntry[];
+  notificationData: NonNullable<ISignUpData['notificationData']>;
 }
 
 /** Live values of the form, keyed by field marker (`FormFieldsSlice`). */
@@ -92,7 +94,7 @@ export const buildSignUpBody = ({
     pushField && value(pushField.marker) ? [value(pushField.marker)] : [];
 
   const smsField = attributes.find((f) => f.isNotificationPhoneSMS === true);
-  const notificationData: ISignUpData['notificationData'] = {
+  const notificationData: SignUpBody['notificationData'] = {
     email,
     phonePush,
   };

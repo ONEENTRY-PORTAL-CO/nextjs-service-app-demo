@@ -144,14 +144,15 @@ const ResetPasswordForm = ({ dict }: FormProps): JSX.Element => {
        * `boolean | IError` — a truthy IError must not be treated as success,
        * so check the error envelope and require an explicit `true`.
        */
+      /** SDK ≥ 1.0.191: `type` moved to the end of the signature. */
       const result = await getApi().AuthProvider.changePassword(
         'email',
         email_reg.value,
         EVENT_PASSWORD_RESET,
-        1,
         otp_code.value.toString(),
         newPassword,
         confirmPassword,
+        1,
       );
 
       if (isSdkError(result)) {

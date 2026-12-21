@@ -16,6 +16,7 @@ import StoreProvider from '@/app/store/providers/StoreProvider';
 import { getSiteName } from '@/app/utils/getSiteName';
 import { getSiteUrl } from '@/app/utils/getSiteUrl';
 import BottomMenu from '@/components/layout/bottom-menu';
+import ConsentAnalytics from '@/components/layout/consent-analytics';
 import Footer from '@/components/layout/footer';
 import Header from '@/components/layout/header';
 import PopupRoot from '@/components/layout/PopupRoot';
@@ -95,6 +96,13 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+/**
+ * Host name of OneEntry's public demo of this template. It is both the site
+ * name on OneEntry's visit counter and the only host the consent banner and
+ * the counter work on — see `ConsentAnalytics`.
+ */
+const DEMO_HOST = 'demo-beauty.1entry.cloud';
+
 /** BCP-47 language tag for `<html lang>` — derived from the SDK's `lang_TERRITORY` `LANG_CODE`. */
 const HTML_LANG = LANG_CODE.replace('_', '-');
 
@@ -163,35 +171,42 @@ export default async function RootLayout({
         className={`${lato.variable} ${leagueGothic.variable} flex min-h-screen flex-col`}
       >
         <RegisterGSAP />
-        <StoreProvider>
-          <AuthProvider>
-            <OpenDrawerProvider>
-              {/* Dictionary for the client half of the tree — server components
-                  still read it via `ServerProvider('dict')`, client ones via
-                  `useDict()`. Wraps Header/children/Footer/PopupRoot so every
-                  client component can read localized copy without a `dict` prop. */}
-              <DictProvider dict={dict}>
-                <Header menu={safeMenu} />
-                <TransitionProvider>
-                  {/* Spacer matching the fixed header height (h-20) */}
-                  <div className="h-20"></div>
-                  {/* `overflow-x-clip`, not `overflow-hidden`: it still contains
-                      horizontal overflow, but keeps the viewport as the scroll
-                      container so `position: sticky` works inside pages. */}
-                  <main className="flex grow flex-col overflow-x-clip">
-                    {children}
-                  </main>
-                  <Footer dict={dict} />
-                </TransitionProvider>
-                <BottomMenu />
-                {/* Mounts (and downloads) only the popup that is actually open. */}
-                <PopupRoot dict={dict} />
-              </DictProvider>
-            </OpenDrawerProvider>
-          </AuthProvider>
-          <IntroAnimations />
-        </StoreProvider>
-        <ResponsiveToastContainer />
+        {/* Visit-consent banner + OneEntry's own visit counter. Active on the
+            OneEntry demo host only: on localhost and on any clone of this
+            template deployed elsewhere it renders nothing and sends nothing.
+            Wraps the page so its "Your Privacy Choices" strip lands after the
+            footer. */}
+        <ConsentAnalytics site={DEMO_HOST} onlyOnHost={DEMO_HOST}>
+          <StoreProvider>
+            <AuthProvider>
+              <OpenDrawerProvider>
+                {/* Dictionary for the client half of the tree — server components
+                    still read it via `ServerProvider('dict')`, client ones via
+                    `useDict()`. Wraps Header/children/Footer/PopupRoot so every
+                    client component can read localized copy without a `dict` prop. */}
+                <DictProvider dict={dict}>
+                  <Header menu={safeMenu} />
+                  <TransitionProvider>
+                    {/* Spacer matching the fixed header height (h-20) */}
+                    <div className="h-20"></div>
+                    {/* `overflow-x-clip`, not `overflow-hidden`: it still contains
+                        horizontal overflow, but keeps the viewport as the scroll
+                        container so `position: sticky` works inside pages. */}
+                    <main className="flex grow flex-col overflow-x-clip">
+                      {children}
+                    </main>
+                    <Footer dict={dict} />
+                  </TransitionProvider>
+                  <BottomMenu />
+                  {/* Mounts (and downloads) only the popup that is actually open. */}
+                  <PopupRoot dict={dict} />
+                </DictProvider>
+              </OpenDrawerProvider>
+            </AuthProvider>
+            <IntroAnimations />
+          </StoreProvider>
+          <ResponsiveToastContainer />
+        </ConsentAnalytics>
       </body>
     </html>
   );

@@ -1,6 +1,6 @@
 'use client';
 
-import type { IFormAttribute } from 'oneentry/types';
+import type { FormDataStatus, IFormAttribute } from 'oneentry/types';
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
 import { useMemo, useState } from 'react';
 
@@ -159,8 +159,13 @@ export const useContactForm = (): ContactFormState => {
          * case here) a `'sent'` status makes the backend look up a delivery
          * config by `formModuleConfigId` (0) and reject with "Incorrect
          * formIdentifier for provided config". Matches the working reference.
+         *
+         * SDK 1.0.191 narrowed `status` to the `FormDataStatus` union (and made
+         * it optional), which has no empty value. The cast keeps the payload
+         * this form is known to work with; dropping the field is untested
+         * against the platform and may not behave the same.
          */
-        status: '',
+        status: '' as unknown as FormDataStatus,
       });
       if (isSdkError(result)) {
         /**

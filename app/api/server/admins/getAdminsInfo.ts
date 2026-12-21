@@ -1,4 +1,4 @@
-import type { IAdminEntity, IError, IFilterParams } from 'oneentry/types';
+import type { IAdminEntity, IAdminsFilterParams, IError } from 'oneentry/types';
 
 import { getApi } from '@/app/api/api/api';
 import { createCachedCmsReader } from '@/app/api/utils/createCachedCmsReader';
@@ -13,7 +13,7 @@ import { expectCmsArray } from '@/app/api/utils/expectCmsArray';
  * attributes were trimmed on the CMS it is ~0.3 MB and caches cleanly.
  */
 const readAdminsInfo = createCachedCmsReader<
-  [IFilterParams[], number, number],
+  [IAdminsFilterParams[], number, number],
   IAdminEntity[]
 >({
   cacheKey: 'oneentry-admins-info',
@@ -32,11 +32,11 @@ const readAdminsInfo = createCachedCmsReader<
  * the provided parameters. It returns either the administrator data or an error
  * object. The same query twice within one render hits the API once, and repeat
  * renders reuse the cached roster until the TTL lapses.
- * @param   {object}          props        - Function parameters
- * @param   {IFilterParams[]} props.body   - Array of body parameters for the request
- * @param   {number}          props.offset - Offset for pagination
- * @param   {number}          props.limit  - Maximum number of items to return
- * @returns {Promise<object>}              Promise that resolves to an object containing administrator data or error information
+ * @param   {object}                props        - Function parameters
+ * @param   {IAdminsFilterParams[]} props.body   - Array of body parameters for the request
+ * @param   {number}                props.offset - Offset for pagination
+ * @param   {number}                props.limit  - Maximum number of items to return
+ * @returns {Promise<object>}                    Promise that resolves to an object containing administrator data or error information
  * @see {@link https://oneentry.cloud/instructions/npm OneEntry docs}
  */
 export const getAdminsInfo = async ({
@@ -44,7 +44,7 @@ export const getAdminsInfo = async ({
   offset,
   limit,
 }: {
-  body: IFilterParams[];
+  body: IAdminsFilterParams[];
   offset: number;
   limit: number;
 }): Promise<{

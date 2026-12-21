@@ -29,7 +29,11 @@ const BottomMobileMenu = async (): Promise<JSX.Element | null> => {
   }
 
   return (
-    <div className="fixed bottom-0 z-500 my-auto hidden h-15 w-full items-center justify-between gap-10 bg-white p-4 max-md:flex">
+    // `data-bottom-menu`: the consent banner lifts itself above this bar
+    <div
+      data-bottom-menu
+      className="fixed bottom-0 z-500 my-auto hidden h-15 w-full items-center justify-between gap-10 bg-white p-4 max-md:flex"
+    >
       {pages.map((item: IMenusPages, i: Key) => {
         return (
           <div className="flex size-6" key={i}>

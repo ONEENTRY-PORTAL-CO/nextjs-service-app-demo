@@ -16,6 +16,7 @@ import type {
   IPositionBlock,
   IProductsEntity,
   IProductsResponse,
+  IRefundRequest,
   ISessionEntity,
   IUserEntity,
 } from 'oneentry/types';
@@ -23,7 +24,6 @@ import type {
 import { updateUserState } from '../server/users/updateUserState';
 import { expectSdkEntity } from '../utils/expectSdkEntity';
 import { expectSdkList } from '../utils/expectSdkList';
-import { sdkShapeError } from '../utils/sdkShapeError';
 import { getApi, isError } from './api';
 
 interface BlockByMarkerProps {
@@ -554,32 +554,20 @@ export const RTKApi = createApi({
      * itself carries (see `ICreateRefundRequest`).
      * @param id   - ID of the order to refund
      * @param body - Products to refund plus an optional note
-     * @returns    `true` when the request was registered
+     * @returns    The created refund request (SDK ≥ 1.0.189; it was a bare `true`)
      */
-    createRefundRequest: build.mutation<boolean, RefundRequestProps>({
-      queryFn: async ({ id, body }) => {
-        const result = await getApi().Orders.createRefundRequest(id, body);
-        if (isError(result)) {
-          return { error: result };
-        }
+    createRefundRequest: build.mutation<IRefundRequest, RefundRequestProps>({
+      queryFn: async ({ id, body }) =>
         /**
-         * The only endpoint here that answers with a bare `boolean`, so it gets
-         * its own shape check rather than one of the `expectSdk*` guards: in
-         * shell mode a transient failure arrives as a flattened `{}`, which the
-         * old `as boolean` cast would have reported to the caller as a
-         * successful refund request.
+         * Since SDK 1.0.189 the endpoint answers with the created
+         * `RefundRequest` object, not a `boolean`. Requiring its `id` keeps the
+         * shell-mode guard: a transient failure flattened to `{}` must not be
+         * reported to the caller as a registered refund request.
          */
-        if (typeof result !== 'boolean') {
-          return {
-            error: sdkShapeError(
-              'Orders.createRefundRequest',
-              'a boolean',
-              result,
-            ),
-          };
-        }
-        return { data: result };
-      },
+        expectSdkEntity<IRefundRequest>(
+          await getApi().Orders.createRefundRequest(id, body),
+          'Orders.createRefundRequest',
+        ),
       invalidatesTags: ['Orders'],
     }),
   }),
